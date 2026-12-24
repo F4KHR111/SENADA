@@ -82,18 +82,18 @@ export function VendorVerificationPage() {
     <div className="space-y-6 max-w-7xl mx-auto font-sans">
       {/* ── Header ─────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 bg-navy-900 text-white rounded-lg inline-flex">
-              <CheckCircle2 className="w-5 h-5 text-blue-300" />
-            </span>
-            <h1 className="text-xl font-bold text-navy-900 tracking-tight">
-              Verifikasi Rekanan & Vendor
+        <div className="flex items-start gap-3">
+          <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
+              Verifikasi Rekanan &amp; Vendor
             </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              Validasi legalitas berkas, NPWP, domisili, dan rekening bank penyedia sebelum dapat diundang ke pengadaan.
+            </p>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Validasi legalitas berkas, NPWP, domisili, dan rekening bank penyedia sebelum dapat diundang ke pengadaan (AGENTS.md §5 & §10.2).
-          </p>
         </div>
       </div>
 
@@ -270,7 +270,7 @@ export function VendorVerificationPage() {
                         <TableCell align="center">
                           {item.verification_status === 'pending' ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
                               Menunggu
                             </span>
                           ) : item.verification_status === 'verified' ? (

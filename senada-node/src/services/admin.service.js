@@ -99,6 +99,9 @@ class AdminService {
         'employee_id',
         'phone',
         'status',
+        'mfa_enabled',
+        'microsoft_email',
+        'microsoft_oid',
         'last_login_at',
         'created_at',
         'updated_at',
@@ -305,6 +308,75 @@ class AdminService {
       id: user.id,
       status: user.status,
       message: `Status pengguna berhasil diubah menjadi ${newStatus}.`,
+    }
+  }
+
+  static async toggleUserMfa(id, adminUser, meta = {}) {
+    const user = await User.findByPk(id)
+    if (!user) {
+      const err = new Error('Pengguna tidak ditemukan.')
+      err.statusCode = 404
+      throw err
+    }
+
+    const oldMfa = user.mfa_enabled !== false
+    const newMfa = !oldMfa
+    user.mfa_enabled = newMfa
+    await user.save()
+
+    await auditLog({
+      userId: adminUser.id,
+      action: newMfa ? 'enable_mfa' : 'disable_mfa',
+      entityType: 'users',
+      entityId: user.id,
+      before: { mfa_enabled: oldMfa },
+      after: { mfa_enabled: newMfa },
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    })
+
+    return {
+      id: user.id,
+      mfa_enabled: user.mfa_enabled,
+      message: newMfa
+        ? `Verifikasi Microsoft Authenticator untuk ${user.email} diaktifkan.`
+        : `Verifikasi Microsoft Authenticator untuk ${user.email} dinonaktifkan (login langsung tanpa autentikator).`,
+    }
+  }
+
+  static async resetUserMfa(id, adminUser, meta = {}) {
+    const user = await User.findByPk(id)
+    if (!user) {
+      const err = new Error('Pengguna tidak ditemukan.')
+      err.statusCode = 404
+      throw err
+    }
+
+    const beforeData = {
+      microsoft_email: user.microsoft_email,
+      microsoft_oid: user.microsoft_oid,
+    }
+
+    user.microsoft_email = null
+    user.microsoft_oid = null
+    await user.save()
+
+    await auditLog({
+      userId: adminUser.id,
+      action: 'reset_mfa',
+      entityType: 'users',
+      entityId: user.id,
+      before: beforeData,
+      after: { microsoft_email: null, microsoft_oid: null },
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    })
+
+    return {
+      id: user.id,
+      microsoft_email: null,
+      microsoft_oid: null,
+      message: `Penautan Microsoft Authenticator untuk ${user.email} berhasil direset.`,
     }
   }
 

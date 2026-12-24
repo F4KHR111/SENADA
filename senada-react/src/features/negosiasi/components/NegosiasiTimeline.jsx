@@ -100,7 +100,7 @@ export function NegosiasiTimeline({
     <Card>
       <CardHeader
         title="Riwayat & Proses Negosiasi Harga"
-        subtitle="Ronde tawar-menawar harga antara Pejabat Pengadaan (PBJ) dan Penyedia hingga tercapai kesepakatan final (AGENTS.md §4 Tahap 4)"
+        subtitle="Ronde tawar-menawar harga antara Pejabat Pengadaan (PBJ) dan Penyedia hingga tercapai kesepakatan final"
         action={
           canPBJPropose && (
             <Button

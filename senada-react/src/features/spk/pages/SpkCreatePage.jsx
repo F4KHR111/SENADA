@@ -91,16 +91,16 @@ export function SpkCreatePage() {
         </Link>
       </div>
 
-      <div className="flex items-center gap-3">
-        <span className="p-2 bg-navy-900 text-white rounded-lg inline-flex">
-          <FileSignature className="w-5 h-5 text-blue-300" />
+      <div className="flex items-start gap-3">
+        <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+          <FileSignature className="w-4 h-4" aria-hidden="true" />
         </span>
         <div>
-          <h1 className="text-xl font-bold text-navy-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
             Penerbitan Surat Perintah Kerja (SPK) Baru
           </h1>
-          <p className="text-xs text-gray-500">
-            Tahap 5: PPK membuat kontrak kerja resmi dari kesepakatan negosiasi harga (AGENTS.md §4 Tahap 5)
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Tahap 5: PPK membuat kontrak kerja resmi dari kesepakatan negosiasi harga
           </p>
         </div>
       </div>

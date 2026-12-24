@@ -1,10 +1,6 @@
 import React, { useEffect } from 'react'
 import { X } from 'lucide-react'
 
-/**
- * Modal — Komponen dialog popup profesional sesuai AGENTS.md §7
- * Radius: 12px (rounded-xl), Shadow: shadow-modal, Backdrop: navy-900/40 blur
- */
 export function Modal({
   isOpen = false,
   onClose,
@@ -45,18 +41,16 @@ export function Modal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-navy-900/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-[#0F172A]/45 backdrop-blur-xs transition-opacity"
         onClick={() => closeOnOverlayClick && onClose && onClose()}
         aria-hidden="true"
       />
 
-      {/* Modal Card */}
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full bg-white rounded-xl border border-gray-200 shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-200 ${sizeStyles} ${className}`}
+        className={`relative w-full bg-white rounded-xl border border-slate-200 shadow-modal overflow-hidden z-10 ${sizeStyles} ${className}`}
       >
         {children}
       </div>
@@ -73,7 +67,7 @@ export function ModalHeader({
 }) {
   return (
     <div
-      className={`px-6 py-5 border-b border-gray-200 flex items-start justify-between gap-4 bg-white ${className}`}
+      className={`px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-4 bg-white ${className}`}
     >
       {children ? (
         children
@@ -81,22 +75,23 @@ export function ModalHeader({
         <>
           <div>
             {title && (
-              <h3 className="text-lg font-semibold text-navy-900 tracking-tight">
+              <h3 className="text-base font-semibold text-[#0F172A] tracking-tight font-heading">
                 {title}
               </h3>
             )}
             {subtitle && (
-              <p className="text-xs text-gray-500 mt-1">{subtitle}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
             )}
           </div>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="text-gray-400 hover:text-navy-900 p-1 rounded-lg hover:bg-gray-100 transition-colors"
+              className="text-slate-400 hover:text-[#0F172A] p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0369A1]/35"
+              aria-label="Tutup dialog"
               title="Tutup dialog"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           )}
         </>
@@ -116,7 +111,7 @@ export function ModalBody({ children, className = '', ...props }) {
 export function ModalFooter({ children, className = '', ...props }) {
   return (
     <div
-      className={`px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-3 ${className}`}
+      className={`px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5 ${className}`}
       {...props}
     >
       {children}

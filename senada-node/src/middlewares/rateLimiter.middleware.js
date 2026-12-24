@@ -6,7 +6,7 @@ const rateLimit = require('express-rate-limit')
  */
 const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 menit
-  max: 10,
+  max: process.env.NODE_ENV === 'production' ? 10 : 50,
   standardHeaders: true,
   legacyHeaders: false,
   message: {

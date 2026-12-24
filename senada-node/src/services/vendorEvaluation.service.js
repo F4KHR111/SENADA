@@ -8,7 +8,7 @@ const {
   SerahTerima,
   sequelize,
 } = require('../models')
-const auditLog = require('../audit/auditLogger')
+const { auditLog } = require('../audit/auditLogger')
 
 class VendorEvaluationService {
   /**
@@ -78,7 +78,7 @@ class VendorEvaluationService {
       action:     'evaluate',
       entityType: 'vendor_evaluation',
       entityId:   evaluation.id,
-      afterData:  evaluation.toJSON(),
+      after:      evaluation.toJSON(),
       ipAddress:  meta.ipAddress,
       userAgent:  meta.userAgent,
     })

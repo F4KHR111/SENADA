@@ -113,6 +113,46 @@ class AdminController {
   }
 
   /**
+   * PATCH /api/admin/users/:id/mfa-toggle
+   */
+  static async toggleUserMfa(req, res, next) {
+    try {
+      const meta = {
+        ipAddress: req.ip || req.connection?.remoteAddress,
+        userAgent: req.get('User-Agent'),
+      }
+      const result = await AdminService.toggleUserMfa(req.params.id, req.user, meta)
+      return res.status(200).json({
+        success: true,
+        data: result,
+        message: result.message,
+      })
+    } catch (err) {
+      next(err)
+    }
+  }
+
+  /**
+   * POST /api/admin/users/:id/mfa-reset
+   */
+  static async resetUserMfa(req, res, next) {
+    try {
+      const meta = {
+        ipAddress: req.ip || req.connection?.remoteAddress,
+        userAgent: req.get('User-Agent'),
+      }
+      const result = await AdminService.resetUserMfa(req.params.id, req.user, meta)
+      return res.status(200).json({
+        success: true,
+        data: result,
+        message: result.message,
+      })
+    } catch (err) {
+      next(err)
+    }
+  }
+
+  /**
    * GET /api/admin/vendors
    */
   static async getVendors(req, res, next) {

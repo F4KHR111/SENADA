@@ -148,26 +148,26 @@ export function LaporanDashboardPage() {
     <div className="space-y-6 max-w-6xl mx-auto font-sans">
       {/* ── Header ─────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 bg-navy-900 text-white rounded-lg inline-flex">
-              <PieChart className="w-5 h-5 text-blue-300" />
-            </span>
-            <h1 className="text-xl font-bold text-navy-900 tracking-tight">
+        <div className="flex items-start gap-3">
+          <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+            <PieChart className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
               {isPetugasLaporan
                 ? 'Laporan Realisasi Anggaran Pengadaan'
                 : isPPSPM
                 ? 'Resume SPK & Integrasi SPM SAKTI'
                 : 'Pelaporan Keuangan & Referensi SPM SAKTI'}
             </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              {isPetugasLaporan
+                ? 'Tahap 7: Monitoring Resume SPK dan penginputan realisasi anggaran pengadaan instansi'
+                : isPPSPM
+                ? 'Tahap 7: Monitoring Resume SPK dan integrasi pencatatan nomor SPM aplikasi SAKTI'
+                : 'Rekapitulasi Resume SPK, integrasi data pembayaran ke aplikasi SAKTI Kemenkeu, dan pelaporan realisasi keuangan instansi'}
+            </p>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            {isPetugasLaporan
-              ? 'Tahap 7: Monitoring Resume SPK dan penginputan realisasi anggaran pengadaan instansi (AGENTS.md §4 Tahap 7)'
-              : isPPSPM
-              ? 'Tahap 7: Monitoring Resume SPK dan integrasi pencatatan nomor SPM aplikasi SAKTI (AGENTS.md §4 Tahap 7)'
-              : 'Rekapitulasi Resume SPK, integrasi data pembayaran ke aplikasi SAKTI Kemenkeu, dan pelaporan realisasi keuangan instansi'}
-          </p>
         </div>
 
         {/* Quick Actions */}

@@ -113,7 +113,7 @@ export function VendorProfilePage() {
       case 'pending':
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-full text-xs font-bold font-sans animate-pulse">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-md text-xs font-semibold font-sans">
             <Clock className="w-3.5 h-3.5 text-amber-600" />
             <span>Menunggu Verifikasi Admin</span>
           </span>
@@ -125,18 +125,18 @@ export function VendorProfilePage() {
     <div className="space-y-6 max-w-5xl mx-auto font-sans">
       {/* ── Page Header ────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 bg-navy-900 text-white rounded-lg inline-flex">
-              <Building2 className="w-5 h-5 text-blue-300" />
-            </span>
-            <h1 className="text-xl font-bold text-navy-900 tracking-tight">
-              Profil Legalitas & Rekening Perusahaan
+        <div className="flex items-start gap-3">
+          <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+            <Building2 className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
+              Profil Legalitas &amp; Rekening Perusahaan
             </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              Kelola data legalitas badan usaha, nomor NPWP, rekening pencairan dana, serta narahubung rekanan.
+            </p>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Kelola data legalitas badan usaha, nomor NPWP, rekening pencairan dana, serta narahubung rekanan (AGENTS.md §4 Tahap 3 & §7).
-          </p>
         </div>
 
         <div>{renderVerificationBadge(vp.verification_status)}</div>

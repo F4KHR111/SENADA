@@ -5,6 +5,8 @@ import {
   useCreateUser,
   useUpdateUser,
   useToggleUserStatus,
+  useToggleUserMfa,
+  useResetUserMfa,
 } from '../hooks/useAdmin'
 import { Card, CardHeader, CardBody } from '../../../components/Card'
 import { Button } from '../../../components/Button'
@@ -29,6 +31,9 @@ import {
   Edit2,
   Power,
   Shield,
+  ShieldOff,
+  Smartphone,
+  RefreshCw,
   Loader2,
   AlertCircle,
   X,
@@ -79,6 +84,9 @@ export function UserManagementPage() {
   const createMutation = useCreateUser()
   const updateMutation = useUpdateUser()
   const toggleMutation = useToggleUserStatus()
+  const toggleMfaMutation = useToggleUserMfa()
+  const resetMfaMutation = useResetUserMfa()
+  const [actionNotice, setActionNotice] = useState('')
 
   const handleOpenCreate = () => {
     setEditingUser(null)
@@ -168,9 +176,41 @@ export function UserManagementPage() {
     const actionLabel = user.status === 'active' ? 'menonaktifkan' : 'mengaktifkan'
     if (window.confirm(`Yakin ingin ${actionLabel} akun ${user.name}?`)) {
       try {
-        await toggleMutation.mutateAsync(user.id)
+        const res = await toggleMutation.mutateAsync(user.id)
+        setActionNotice(res?.message || 'Status akun diperbarui.')
       } catch (err) {
         alert(err.response?.data?.message || 'Gagal mengubah status akun.')
+      }
+    }
+  }
+
+  const handleToggleMfa = async (user) => {
+    const isCurrentlyEnabled = user.mfa_enabled !== false
+    const promptText = isCurrentlyEnabled
+      ? `Nonaktifkan verifikasi Microsoft Authenticator untuk ${user.email}? Akun ini akan bisa langsung masuk hanya dengan email & kata sandi.`
+      : `Aktifkan verifikasi Microsoft Authenticator untuk ${user.email}?`
+
+    if (window.confirm(promptText)) {
+      try {
+        const res = await toggleMfaMutation.mutateAsync(user.id)
+        setActionNotice(res?.message || 'Pengaturan autentikator diperbarui.')
+      } catch (err) {
+        alert(err.response?.data?.message || 'Gagal mengubah pengaturan autentikator.')
+      }
+    }
+  }
+
+  const handleResetMfa = async (user) => {
+    if (
+      window.confirm(
+        `Reset penautan Microsoft Authenticator untuk ${user.email}? Pengguna harus menautkan ulang perangkatnya saat login berikutnya.`
+      )
+    ) {
+      try {
+        const res = await resetMfaMutation.mutateAsync(user.id)
+        setActionNotice(res?.message || 'Autentikator pengguna berhasil direset.')
+      } catch (err) {
+        alert(err.response?.data?.message || 'Gagal mereset autentikator pengguna.')
       }
     }
   }
@@ -181,18 +221,18 @@ export function UserManagementPage() {
     <div className="space-y-6 max-w-7xl mx-auto font-sans">
       {/* ── Header ─────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 bg-navy-900 text-white rounded-lg inline-flex">
-              <Users className="w-5 h-5 text-blue-300" />
-            </span>
-            <h1 className="text-xl font-bold text-navy-900 tracking-tight">
+        <div className="flex items-start gap-3">
+          <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+            <Users className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
               User Management
             </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              Kelola akun seluruh pengguna internal dan vendor rekanan, penugasan peran, serta status akses akun.
+            </p>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Kelola akun seluruh pengguna internal dan vendor rekanan, penugasan peran (RBAC), serta status akses akun (AGENTS.md §5).
-          </p>
         </div>
 
         <Button
@@ -204,6 +244,23 @@ export function UserManagementPage() {
           Tambah Pengguna Baru
         </Button>
       </div>
+
+      {actionNotice && (
+        <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-3 text-xs text-emerald-900">
+          <div className="flex items-center gap-2 font-medium">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{actionNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActionNotice('')}
+            className="text-emerald-700 hover:text-emerald-900 p-1 cursor-pointer"
+            aria-label="Tutup notifikasi"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* ── Filter Bar ─────────────────────────────────────────────── */}
       <Card>
@@ -228,7 +285,7 @@ export function UserManagementPage() {
                 setRoleFilter(e.target.value)
                 setPage(1)
               }}
-              className="w-full sm:w-48 text-xs bg-white text-navy-900 rounded-lg border border-gray-200 py-2.5 px-3 focus:outline-none focus:border-navy-500"
+              className="w-full sm:w-48 text-xs bg-white text-[#0F172A] rounded-lg border border-slate-300 py-2.5 px-3 focus:outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/15"
             >
               <option value="">Semua Peran (Role)</option>
               {availableRoles.map((r) => (
@@ -244,7 +301,7 @@ export function UserManagementPage() {
                 setStatusFilter(e.target.value)
                 setPage(1)
               }}
-              className="w-full sm:w-40 text-xs bg-white text-navy-900 rounded-lg border border-gray-200 py-2.5 px-3 focus:outline-none focus:border-navy-500"
+              className="w-full sm:w-40 text-xs bg-white text-[#0F172A] rounded-lg border border-slate-300 py-2.5 px-3 focus:outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/15"
             >
               <option value="">Semua Status</option>
               <option value="active">Aktif</option>
@@ -295,16 +352,20 @@ export function UserManagementPage() {
                   <TableHead className="w-12 text-center">No</TableHead>
                   <TableHead>Nama & Identitas</TableHead>
                   <TableHead>Kontak & Email</TableHead>
-                  <TableHead className="w-48">Peran / Role</TableHead>
-                  <TableHead align="center" className="w-32">Status Akun</TableHead>
-                  <TableHead className="w-40">Terdaftar</TableHead>
-                  <TableHead align="center" className="w-28">Aksi</TableHead>
+                  <TableHead className="w-44">Peran / Role</TableHead>
+                  <TableHead align="center" className="w-28">Status Akun</TableHead>
+                  <TableHead align="center" className="w-44">Authenticator</TableHead>
+                  <TableHead className="w-36">Terdaftar</TableHead>
+                  <TableHead align="center" className="w-40">Aksi</TableHead>
                 </TableHeader>
                 <TableBody>
                   {users.length === 0 ? (
-                    <TableEmpty message="Tidak ada pengguna yang cocok dengan kriteria filter." colSpan={7} />
+                    <TableEmpty message="Tidak ada pengguna yang cocok dengan kriteria filter." colSpan={8} />
                   ) : (
-                    users.map((item, idx) => (
+                    users.map((item, idx) => {
+                      const mfaEnabled = item.mfa_enabled !== false
+                      const isBound = Boolean(item.microsoft_oid || item.microsoft_email)
+                      return (
                       <TableRow key={item.id} isZebra={idx % 2 === 1}>
                         <TableCell align="center" className="text-gray-400 font-mono text-xs">
                           {(page - 1) * limit + idx + 1}
@@ -353,16 +414,35 @@ export function UserManagementPage() {
                           </span>
                         </TableCell>
 
+                        <TableCell align="center">
+                          <div className="flex flex-col items-center gap-1">
+                            {mfaEnabled ? (
+                              <Badge variant={isBound ? 'success' : 'info'} size="sm" dot>
+                                {isBound ? 'Aktif (Tertaut)' : 'Aktif (Belum Taut)'}
+                              </Badge>
+                            ) : (
+                              <Badge variant="gray" size="sm">
+                                Nonaktif
+                              </Badge>
+                            )}
+                            {item.microsoft_email && (
+                              <span className="text-[10px] text-slate-500 font-mono truncate max-w-[150px]">
+                                {item.microsoft_email}
+                              </span>
+                            )}
+                          </div>
+                        </TableCell>
+
                         <TableCell className="text-xs text-gray-500">
                           {formatDate(item.created_at)}
                         </TableCell>
 
                         <TableCell align="center">
-                          <div className="flex items-center justify-center gap-1.5">
+                          <div className="flex items-center justify-center gap-1">
                             <button
                               type="button"
                               onClick={() => handleOpenEdit(item)}
-                              className="p-1.5 text-navy-600 hover:text-navy-900 hover:bg-navy-50 rounded-md transition-colors"
+                              className="p-1.5 text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
                               title="Edit Pengguna & Peran"
                             >
                               <Edit2 className="w-4 h-4" />
@@ -370,11 +450,43 @@ export function UserManagementPage() {
 
                             <button
                               type="button"
+                              onClick={() => handleToggleMfa(item)}
+                              disabled={toggleMfaMutation.isPending}
+                              className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                                mfaEnabled
+                                  ? 'text-[#0369A1] hover:bg-sky-50'
+                                  : 'text-slate-400 hover:text-emerald-700 hover:bg-emerald-50'
+                              }`}
+                              title={
+                                mfaEnabled
+                                  ? 'Nonaktifkan Microsoft Authenticator'
+                                  : 'Aktifkan Microsoft Authenticator'
+                              }
+                            >
+                              {mfaEnabled ? (
+                                <Smartphone className="w-4 h-4" />
+                              ) : (
+                                <ShieldOff className="w-4 h-4" />
+                              )}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleResetMfa(item)}
+                              disabled={resetMfaMutation.isPending || !isBound}
+                              className="p-1.5 text-amber-600 hover:text-amber-800 hover:bg-amber-50 rounded-md transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                              title="Reset Penautan Authenticator"
+                            >
+                              <RefreshCw className="w-4 h-4" />
+                            </button>
+
+                            <button
+                              type="button"
                               onClick={() => handleToggleStatus(item)}
                               disabled={toggleMutation.isPending}
-                              className={`p-1.5 rounded-md transition-colors ${
+                              className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                                 item.status === 'active'
-                                  ? 'text-gray-400 hover:text-danger hover:bg-red-50'
+                                  ? 'text-slate-400 hover:text-danger hover:bg-red-50'
                                   : 'text-emerald-600 hover:bg-emerald-50'
                               }`}
                               title={item.status === 'active' ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}
@@ -384,7 +496,8 @@ export function UserManagementPage() {
                           </div>
                         </TableCell>
                       </TableRow>
-                    ))
+                      )
+                    })
                   )}
                 </TableBody>
               </Table>

@@ -1,14 +1,10 @@
 import React from 'react'
 import { ChevronLeft, ChevronRight, Inbox } from 'lucide-react'
 
-/**
- * Table — Komponen tabel data profesional sesuai AGENTS.md §7
- * Desain: Zebra-row minimal (gray-50), border tipis gray-200, tipografi bersih
- */
 export function Table({ children, className = '', ...props }) {
   return (
-    <div className="w-full overflow-x-auto rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_3px_rgba(11,30,61,0.03),0_6px_16px_rgba(11,30,61,0.02)]">
-      <table className={`w-full text-left border-collapse text-sm ${className}`} {...props}>
+    <div className="w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-card">
+      <table className={`w-full text-left border-collapse text-sm tabular-nums ${className}`} {...props}>
         {children}
       </table>
     </div>
@@ -17,8 +13,11 @@ export function Table({ children, className = '', ...props }) {
 
 export function TableHeader({ children, className = '', ...props }) {
   return (
-    <thead className={`bg-gray-50/80 border-b border-gray-100 text-[11px] text-gray-500 font-semibold uppercase tracking-wider ${className}`} {...props}>
-      {children}
+    <thead
+      className={`bg-slate-50 border-b border-slate-200 text-[11px] text-slate-600 font-semibold uppercase tracking-wider ${className}`}
+      {...props}
+    >
+      <tr>{children}</tr>
     </thead>
   )
 }
@@ -31,7 +30,7 @@ export function TableHead({ children, className = '', align = 'left', ...props }
   }[align] || 'text-left'
 
   return (
-    <th scope="col" className={`py-4 px-5 font-bold ${alignClass} ${className}`} {...props}>
+    <th scope="col" className={`py-3.5 px-5 font-semibold ${alignClass} ${className}`} {...props}>
       {children}
     </th>
   )
@@ -39,7 +38,7 @@ export function TableHead({ children, className = '', align = 'left', ...props }
 
 export function TableBody({ children, className = '', ...props }) {
   return (
-    <tbody className={`divide-y divide-gray-100/90 bg-white ${className}`} {...props}>
+    <tbody className={`divide-y divide-slate-200/70 bg-white ${className}`} {...props}>
       {children}
     </tbody>
   )
@@ -48,9 +47,9 @@ export function TableBody({ children, className = '', ...props }) {
 export function TableRow({ children, isZebra = false, className = '', hover = true, ...props }) {
   return (
     <tr
-      className={`transition-colors duration-150 ${
-        isZebra ? 'bg-gray-50/40' : 'bg-white'
-      } ${hover ? 'hover:bg-[#F8FAFC]' : ''} ${className}`}
+      className={`transition-colors duration-100 ${
+        isZebra ? 'bg-slate-50/50' : 'bg-white'
+      } ${hover ? 'hover:bg-slate-50' : ''} ${className}`}
       {...props}
     >
       {children}
@@ -66,7 +65,7 @@ export function TableCell({ children, className = '', align = 'left', ...props }
   }[align] || 'text-left'
 
   return (
-    <td className={`py-4 px-5 text-navy-900 ${alignClass} ${className}`} {...props}>
+    <td className={`py-3.5 px-5 text-[#0F172A] ${alignClass} ${className}`} {...props}>
       {children}
     </td>
   )
@@ -80,9 +79,9 @@ export function TableEmpty({
   return (
     <tr>
       <td colSpan={colSpan} className="py-12 px-4 text-center">
-        <div className="flex flex-col items-center justify-center text-gray-400">
-          {icon || <Inbox className="w-10 h-10 mb-2 stroke-1 text-gray-300" />}
-          <p className="text-sm font-medium text-gray-500">{message}</p>
+        <div className="flex flex-col items-center justify-center text-slate-400">
+          {icon || <Inbox className="w-9 h-9 mb-2 stroke-1 text-slate-300" aria-hidden="true" />}
+          <p className="text-sm font-medium text-slate-500">{message}</p>
         </div>
       </td>
     </tr>
@@ -100,11 +99,11 @@ export function TablePagination({
   const to = Math.min(currentPage * limit, totalData)
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-6 py-4 border-t border-gray-200 bg-white text-xs text-gray-500">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-slate-200 bg-white text-xs text-slate-500 tabular-nums">
       <div>
-        Menampilkan <span className="font-semibold text-navy-900">{from}</span> -{' '}
-        <span className="font-semibold text-navy-900">{to}</span> dari{' '}
-        <span className="font-semibold text-navy-900">{totalData}</span> data
+        Menampilkan <span className="font-semibold text-[#0F172A]">{from}</span> -{' '}
+        <span className="font-semibold text-[#0F172A]">{to}</span> dari{' '}
+        <span className="font-semibold text-[#0F172A]">{totalData}</span> data
       </div>
 
       <div className="flex items-center gap-2">
@@ -112,13 +111,14 @@ export function TablePagination({
           type="button"
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
-          className="inline-flex items-center justify-center p-1.5 rounded-md border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          aria-label="Halaman Sebelumnya"
           title="Halaman Sebelumnya"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
 
-        <span className="px-2 font-medium text-navy-900">
+        <span className="px-2 font-medium text-[#0F172A]">
           Halaman {currentPage} dari {Math.max(totalPages, 1)}
         </span>
 
@@ -126,7 +126,8 @@ export function TablePagination({
           type="button"
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
-          className="inline-flex items-center justify-center p-1.5 rounded-md border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          aria-label="Halaman Selanjutnya"
           title="Halaman Selanjutnya"
         >
           <ChevronRight className="w-4 h-4" />

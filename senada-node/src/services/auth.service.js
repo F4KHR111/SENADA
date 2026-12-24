@@ -15,6 +15,7 @@ const {
 } = require('../models')
 const env          = require('../config/env')
 const { auditLog } = require('../audit/auditLogger')
+const { verifyMicrosoftIdToken } = require('../utils/microsoftAuth')
 
 /**
  * Hash raw token string menggunakan SHA-256 untuk disimpan di DB
@@ -202,7 +203,62 @@ class AuthService {
   }
 
   /**
-   * Login user (email + password)
+   * Terbitkan Access Token + Refresh Token + audit log login (shared helper)
+   */
+  static async issueLoginSession(user, { ipAddress, userAgent, afterDetails = null }) {
+    const roleNames = user.roles.map((r) => r.name)
+    const permissions = extractUserPermissions(user.roles)
+
+    const accessToken = generateAccessToken(user, roleNames, permissions)
+    const rawRefreshToken = crypto.randomBytes(40).toString('hex')
+    const tokenHash = hashToken(rawRefreshToken)
+
+    const expiresAt = new Date()
+    expiresAt.setDate(expiresAt.getDate() + 7)
+
+    await RefreshToken.create({
+      user_id:    user.id,
+      token_hash: tokenHash,
+      user_agent: userAgent || null,
+      ip_address: ipAddress || null,
+      expires_at: expiresAt,
+    })
+
+    user.last_login_at = new Date()
+    await user.save()
+
+    await auditLog({
+      userId:     user.id,
+      action:     'login',
+      entityType: 'users',
+      entityId:   user.id,
+      after:      afterDetails,
+      ipAddress,
+      userAgent,
+    })
+
+    return {
+      user: {
+        id:              user.id,
+        name:            user.name,
+        email:           user.email,
+        employee_id:     user.employee_id,
+        avatar_url:      user.avatar_url,
+        microsoft_email: user.microsoft_email || null,
+        mfa_enabled:     user.mfa_enabled !== false,
+        roles:           roleNames,
+        permissions:     permissions,
+        vendorProfile:   user.vendorProfile || null,
+      },
+      accessToken,
+      rawRefreshToken,
+      expiresAt,
+    }
+  }
+
+  /**
+   * Login user (email + password).
+   * Jika AZURE_CLIENT_ID aktif, kembalikan challenge MFA Microsoft untuk tahap ke-2.
    */
   static async login({ email, password, ipAddress, userAgent }) {
     const user = await fetchUserWithRolesAndPermissions(email)
@@ -226,57 +282,101 @@ class AuthService {
       throw err
     }
 
-    // Role & permissions
-    const roleNames = user.roles.map((r) => r.name)
-    const permissions = extractUserPermissions(user.roles)
+    if (env.microsoft.clientId && user.mfa_enabled !== false) {
+      const mfaToken = jwt.sign(
+        {
+          id:      user.id,
+          email:   user.email,
+          purpose: 'microsoft_mfa',
+        },
+        env.jwt.accessSecret,
+        { expiresIn: '5m' }
+      )
 
-    // Generate tokens
-    const accessToken = generateAccessToken(user, roleNames, permissions)
-    const rawRefreshToken = crypto.randomBytes(40).toString('hex')
-    const tokenHash = hashToken(rawRefreshToken)
+      return {
+        requiresMfa:  true,
+        mfaProvider:  'microsoft',
+        isFirstSetup: !user.microsoft_oid,
+        mfaToken,
+        user: {
+          id:              user.id,
+          name:            user.name,
+          email:           user.email,
+          microsoft_email: user.microsoft_email || null,
+        },
+      }
+    }
 
-    // Hitung expires_at untuk refresh token (7 hari)
-    const expiresAt = new Date()
-    expiresAt.setDate(expiresAt.getDate() + 7)
+    return this.issueLoginSession(user, { ipAddress, userAgent })
+  }
 
-    // Simpan hash refresh token di DB
-    await RefreshToken.create({
-      user_id:    user.id,
-      token_hash: tokenHash,
-      user_agent: userAgent || null,
-      ip_address: ipAddress || null,
-      expires_at: expiresAt,
-    })
+  /**
+   * Tahap 2 Login: Verifikasi ID Token Microsoft (Authenticator Push / Entra ID / MSA)
+   */
+  static async verifyMicrosoftMfa({ mfaToken, idToken, ipAddress, userAgent }) {
+    let decodedMfa
+    try {
+      decodedMfa = jwt.verify(mfaToken, env.jwt.accessSecret)
+    } catch {
+      const err = new Error('Sesi verifikasi Microsoft sudah kadaluarsa. Silakan login ulang.')
+      err.statusCode = 401
+      throw err
+    }
 
-    // Update last login
-    user.last_login_at = new Date()
-    await user.save()
+    if (decodedMfa.purpose !== 'microsoft_mfa' || !decodedMfa.id) {
+      const err = new Error('Token sesi MFA tidak valid.')
+      err.statusCode = 401
+      throw err
+    }
 
-    // Audit log login
-    await auditLog({
-      userId:     user.id,
-      action:     'login',
-      entityType: 'users',
-      entityId:   user.id,
+    const user = await fetchUserWithRolesAndPermissions(decodedMfa.id)
+    if (!user || user.status !== 'active') {
+      const err = new Error('Akun pengguna tidak ditemukan atau tidak aktif.')
+      err.statusCode = 403
+      throw err
+    }
+
+    const { msEmail, msOid, tid } = await verifyMicrosoftIdToken(idToken)
+
+    if (env.microsoft.strictEmailMatch && msEmail !== user.email.toLowerCase()) {
+      const err = new Error(
+        `Email Microsoft (${msEmail}) harus sama dengan email login SENADA (${user.email}).`
+      )
+      err.statusCode = 403
+      throw err
+    }
+
+    if (user.microsoft_oid) {
+      if (user.microsoft_oid !== msOid) {
+        const err = new Error(
+          `Akun Microsoft (${msEmail}) tidak sesuai dengan akun yang tertaut (${user.microsoft_email || 'terdaftar'}).`
+        )
+        err.statusCode = 403
+        throw err
+      }
+    } else if (user.microsoft_email) {
+      if (user.microsoft_email.toLowerCase() !== msEmail) {
+        const err = new Error(
+          `Email Microsoft (${msEmail}) tidak sesuai dengan akun yang tertaut (${user.microsoft_email}).`
+        )
+        err.statusCode = 403
+        throw err
+      }
+      user.microsoft_oid = msOid
+    } else {
+      user.microsoft_email = msEmail
+      user.microsoft_oid = msOid
+    }
+
+    return this.issueLoginSession(user, {
       ipAddress,
       userAgent,
-    })
-
-    return {
-      user: {
-        id:            user.id,
-        name:          user.name,
-        email:         user.email,
-        employee_id:   user.employee_id,
-        avatar_url:    user.avatar_url,
-        roles:         roleNames,
-        permissions:   permissions,
-        vendorProfile: user.vendorProfile || null,
+      afterDetails: {
+        mfa_provider:    'microsoft',
+        microsoft_email: msEmail,
+        microsoft_tid:   tid,
       },
-      accessToken,
-      rawRefreshToken,
-      expiresAt,
-    }
+    })
   }
 
   /**

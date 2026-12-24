@@ -13,6 +13,14 @@ export const authService = {
   },
 
   /**
+   * Tahap 2 Login: Verifikasi ID Token Microsoft Authenticator
+   */
+  async verifyMicrosoft(payload) {
+    const response = await apiClient.post('/auth/verify-microsoft', payload)
+    return response.data
+  },
+
+  /**
    * Registrasi akun rekanan / penyedia baru
    */
   async register(vendorData) {

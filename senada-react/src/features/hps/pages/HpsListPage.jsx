@@ -89,20 +89,20 @@ export function HpsListPage() {
     <div className="space-y-6 max-w-6xl mx-auto font-sans">
       {/* ── Page Header ────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 bg-navy-900 text-white rounded-lg inline-flex">
-              <FileSpreadsheet className="w-5 h-5 text-blue-300" />
-            </span>
-            <h1 className="text-xl font-bold text-navy-900 tracking-tight">
+        <div className="flex items-start gap-3">
+          <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+            <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
               {user?.roles?.includes('pbj') ? 'Verifikasi Paket HPS' : 'HPS (Harga Perkiraan Sendiri)'}
             </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              {user?.roles?.includes('pbj')
+                ? 'Pemeriksaan rincian barang, volume, dan penetapan status tetap sebelum diterbitkan undangan.'
+                : 'Tahap 1: Penyusunan paket pengadaan oleh PPK dan verifikasi oleh PBJ.'}
+            </p>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            {user?.roles?.includes('pbj')
-              ? 'Pemeriksaan rincian barang, volume, dan penetapan status fixed sebelum diterbitkan undangan (AGENTS.md §4 Tahap 1).'
-              : 'Tahap 1: Penyusunan paket pengadaan oleh PPK dan verifikasi oleh PBJ (AGENTS.md §4).'}
-          </p>
         </div>
 
         {/* Tombol Buat HPS baru — Hanya untuk PPK atau Admin */}
@@ -144,7 +144,7 @@ export function HpsListPage() {
                   setStatus(e.target.value)
                   setPage(1)
                 }}
-                className="w-full text-xs bg-white text-navy-900 rounded-lg border border-gray-200 py-2.5 px-3 focus:outline-none focus:border-navy-500 focus:ring-2 focus:ring-navy-500/15"
+                className="w-full text-xs bg-white text-[#0F172A] rounded-lg border border-slate-300 py-2.5 px-3 focus:outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/15"
               >
                 <option value="">Semua Status</option>
                 <option value="draft">Draft PPK</option>
@@ -163,7 +163,7 @@ export function HpsListPage() {
                   setFiscalYear(e.target.value)
                   setPage(1)
                 }}
-                className="w-full text-xs bg-white text-navy-900 rounded-lg border border-gray-200 py-2.5 px-3 focus:outline-none focus:border-navy-500 focus:ring-2 focus:ring-navy-500/15"
+                className="w-full text-xs bg-white text-[#0F172A] rounded-lg border border-slate-300 py-2.5 px-3 focus:outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/15"
               />
 
               {(search || status || fiscalYear) && (

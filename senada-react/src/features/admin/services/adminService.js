@@ -33,6 +33,16 @@ const adminService = {
     return response.data
   },
 
+  toggleUserMfa: async (id) => {
+    const response = await apiClient.patch(`/admin/users/${id}/mfa-toggle`)
+    return response.data
+  },
+
+  resetUserMfa: async (id) => {
+    const response = await apiClient.post(`/admin/users/${id}/mfa-reset`)
+    return response.data
+  },
+
   // 3. Vendors
   getVendors: async (params = {}) => {
     const response = await apiClient.get('/admin/vendors', { params })

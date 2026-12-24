@@ -54,8 +54,17 @@ class AuthController {
         userAgent: req.get('User-Agent'),
       }
 
-      const { user, accessToken, rawRefreshToken, expiresAt } =
-        await AuthService.login({ email, password, ...meta })
+      const result = await AuthService.login({ email, password, ...meta })
+
+      if (result.requiresMfa) {
+        return res.status(200).json({
+          success: true,
+          data:    result,
+          message: 'Kredensial valid. Lanjutkan verifikasi Microsoft Authenticator.',
+        })
+      }
+
+      const { user, accessToken, rawRefreshToken, expiresAt } = result
 
       // Simpan refresh token di httpOnly cookie
       res.cookie(
@@ -71,6 +80,40 @@ class AuthController {
           accessToken,
         },
         message: 'Login berhasil.',
+      })
+    } catch (err) {
+      next(err)
+    }
+  }
+
+  /**
+   * POST /api/auth/verify-microsoft
+   * Tahap 2 login: verifikasi ID Token Microsoft Authenticator / Entra ID
+   */
+  static async verifyMicrosoft(req, res, next) {
+    try {
+      const { mfaToken, idToken } = req.body
+      const meta = {
+        ipAddress: req.ip || req.connection?.remoteAddress,
+        userAgent: req.get('User-Agent'),
+      }
+
+      const { user, accessToken, rawRefreshToken, expiresAt } =
+        await AuthService.verifyMicrosoftMfa({ mfaToken, idToken, ...meta })
+
+      res.cookie(
+        COOKIE_NAME,
+        rawRefreshToken,
+        getRefreshTokenCookieOptions(expiresAt)
+      )
+
+      return res.status(200).json({
+        success: true,
+        data: {
+          user,
+          accessToken,
+        },
+        message: 'Verifikasi Microsoft Authenticator berhasil. Login selesai.',
       })
     } catch (err) {
       next(err)

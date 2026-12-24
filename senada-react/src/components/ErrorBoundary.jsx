@@ -26,13 +26,13 @@ export class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center text-danger mb-4 shadow-sm">
-            <AlertCircle className="w-6 h-6" />
+          <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-danger mb-4">
+            <AlertCircle className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h2 className="text-lg font-bold text-navy-900 tracking-tight mb-1">
+          <h2 className="text-lg font-semibold text-[#0F172A] tracking-tight mb-1 font-heading">
             Terjadi Kesalahan Tampilan
           </h2>
-          <p className="text-xs text-gray-500 max-w-md mb-6 leading-relaxed">
+          <p className="text-xs text-slate-500 max-w-md mb-6 leading-relaxed">
             Halaman mengalami masalah saat memproses data. Silakan muat ulang atau kembali ke dashboard.
           </p>
           {this.state.error && (

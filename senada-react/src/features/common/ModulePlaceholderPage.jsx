@@ -13,32 +13,32 @@ export function ModulePlaceholderPage({
   return (
     <div className="space-y-6 max-w-5xl mx-auto font-sans">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 bg-navy-900 text-white rounded-lg inline-flex">
-              <Icon className="w-5 h-5 text-blue-300" />
-            </span>
-            <h1 className="text-xl font-bold text-navy-900 tracking-tight">
+        <div className="flex items-start gap-3">
+          <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+            <Icon className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
               {title}
             </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">{subtitle}</p>
           </div>
-          <p className="text-xs text-gray-500 mt-1">{subtitle}</p>
         </div>
       </div>
 
       <Card>
         <CardBody className="py-16 px-8 text-center space-y-4">
-          <div className="w-14 h-14 bg-navy-50 text-navy-700 rounded-2xl flex items-center justify-center mx-auto border border-navy-100 shadow-xs">
-            <Icon className="w-7 h-7 text-navy-700" />
+          <div className="w-14 h-14 bg-slate-100 text-[#0F172A] rounded-xl flex items-center justify-center mx-auto border border-slate-200">
+            <Icon className="w-7 h-7 text-[#0369A1]" aria-hidden="true" />
           </div>
 
           <div className="max-w-md mx-auto space-y-2">
-            <h2 className="text-lg font-bold text-navy-900">
+            <h2 className="text-lg font-semibold text-[#0F172A] font-heading">
               {moduleName}
             </h2>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              Modul ini siap dikembangkan sesuai alur kerja pengadaan di <strong>AGENTS.md</strong>.
-              Hak akses rute dan menu navigasi sidebar telah diisolasi khusus untuk peran Anda.
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Modul ini siap dikembangkan sesuai alur kerja pengadaan sistem.
+              Hak akses rute dan menu navigasi sidebar telah disesuaikan khusus untuk peran Anda.
             </p>
           </div>
 

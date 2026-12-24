@@ -9,6 +9,7 @@ const {
   registerVendorSchema,
   loginSchema,
   refreshTokenSchema,
+  verifyMicrosoftSchema,
 } = require('../validations/auth.validation')
 
 const router = Router()
@@ -34,6 +35,18 @@ router.post(
   loginRateLimiter,
   validateMiddleware(loginSchema),
   AuthController.login
+)
+
+/**
+ * @route   POST /api/auth/verify-microsoft
+ * @desc    Tahap 2 login: verifikasi ID Token Microsoft Authenticator
+ * @access  Public (memerlukan mfaToken dari /login)
+ */
+router.post(
+  '/verify-microsoft',
+  loginRateLimiter,
+  validateMiddleware(verifyMicrosoftSchema),
+  AuthController.verifyMicrosoft
 )
 
 /**

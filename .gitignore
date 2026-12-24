@@ -74,3 +74,8 @@ ehthumbs.db
 # AI Coding Agents & Prompts
 AGENTS.md
 AGENT.md
+
+# Python Bytecode
+__pycache__/
+**/__pycache__/
+*.pyc

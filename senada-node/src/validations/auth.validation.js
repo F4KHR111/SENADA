@@ -56,8 +56,20 @@ const refreshTokenSchema = z.object({
     .optional(),
 })
 
+const verifyMicrosoftSchema = z.object({
+  body: z.object({
+    mfaToken: z
+      .string({ required_error: 'MFA token wajib diisi' })
+      .min(1, 'MFA token tidak boleh kosong'),
+    idToken: z
+      .string({ required_error: 'Microsoft ID token wajib diisi' })
+      .min(1, 'Microsoft ID token tidak boleh kosong'),
+  }),
+})
+
 module.exports = {
   registerVendorSchema,
   loginSchema,
   refreshTokenSchema,
+  verifyMicrosoftSchema,
 }

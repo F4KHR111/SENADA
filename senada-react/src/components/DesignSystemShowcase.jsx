@@ -73,20 +73,20 @@ export function DesignSystemShowcase() {
         {/* Header Showcase */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-200">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="p-1.5 bg-navy-900 text-white rounded-lg inline-flex">
-                <Sparkles className="w-5 h-5 text-amber-300" />
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" />
               </span>
-              <h1 className="text-2xl font-bold text-navy-900 tracking-tight">
+              <h1 className="text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
                 SENADA Design System
               </h1>
             </div>
-            <p className="text-sm text-gray-500 mt-1">
-              Komponen antarmuka dasar sesuai panduan visual AGENTS.md §7 (Clean, Simple, Premium)
+            <p className="text-sm text-slate-500 mt-1">
+              Komponen antarmuka dasar sistem desain SENADA.
             </p>
           </div>
           <Badge variant="navy" size="lg" dot>
-            AGENTS.md §7 Standard
+            Design System
           </Badge>
         </div>
 

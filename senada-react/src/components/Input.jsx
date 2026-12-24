@@ -1,10 +1,6 @@
 import React from 'react'
 import { AlertCircle } from 'lucide-react'
 
-/**
- * Input — Komponen input teks profesional sesuai AGENTS.md §7
- * Terintegrasi penuh dengan React Hook Form melalui forwardRef
- */
 export const Input = React.forwardRef(function Input(
   {
     label,
@@ -22,13 +18,14 @@ export const Input = React.forwardRef(function Input(
   ref
 ) {
   const generatedId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined)
+  const errorId = error && generatedId ? `${generatedId}-error` : undefined
 
   return (
     <div className="w-full flex flex-col gap-1.5">
       {label && (
         <label
           htmlFor={generatedId}
-          className="text-xs font-semibold text-gray-700 tracking-wide select-none"
+          className="text-xs font-semibold text-slate-700 select-none"
         >
           {label}
           {required && <span className="text-danger ml-1">*</span>}
@@ -37,7 +34,10 @@ export const Input = React.forwardRef(function Input(
 
       <div className="relative flex items-center">
         {leftIcon && (
-          <div className="absolute left-3 flex items-center pointer-events-none text-gray-400">
+          <div
+            className="absolute left-3 flex items-center pointer-events-none text-slate-400"
+            aria-hidden="true"
+          >
             {leftIcon}
           </div>
         )}
@@ -47,23 +47,28 @@ export const Input = React.forwardRef(function Input(
           id={generatedId}
           type={type}
           disabled={disabled}
-          className={`w-full text-sm bg-white text-navy-900 placeholder:text-gray-400 rounded-xl border transition-all duration-150 py-2.5 px-3.5 focus:outline-none focus:ring-4 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed ${
+          aria-invalid={Boolean(error)}
+          aria-describedby={errorId}
+          className={`w-full text-sm bg-white text-[#0F172A] placeholder:text-slate-400 rounded-lg border transition-colors duration-150 py-2.5 px-3.5 focus:outline-none focus:ring-2 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed ${
             leftIcon ? 'pl-10' : ''
           } ${rightIcon || error ? 'pr-10' : ''} ${
             error
-              ? 'border-danger focus:border-danger focus:ring-danger/10'
-              : 'border-gray-200/90 hover:border-gray-300 focus:border-navy-500 focus:ring-navy-500/10'
+              ? 'border-danger focus:border-danger focus:ring-danger/15'
+              : 'border-slate-300 hover:border-slate-400 focus:border-[#0369A1] focus:ring-[#0369A1]/15'
           } ${className}`}
           {...props}
         />
 
-        {error ? (
-          <div className="absolute right-3 flex items-center pointer-events-none text-danger">
+        {error && !rightIcon ? (
+          <div
+            className="absolute right-3 flex items-center pointer-events-none text-danger"
+            aria-hidden="true"
+          >
             <AlertCircle className="w-4 h-4" />
           </div>
         ) : (
           rightIcon && (
-            <div className="absolute right-3 flex items-center pointer-events-none text-gray-400">
+            <div className="absolute right-3 flex items-center text-slate-400">
               {rightIcon}
             </div>
           )
@@ -71,11 +76,11 @@ export const Input = React.forwardRef(function Input(
       </div>
 
       {error ? (
-        <p className="text-xs text-danger font-medium flex items-center gap-1 mt-0.5">
+        <p id={errorId} className="text-xs text-danger font-medium flex items-center gap-1 mt-0.5">
           {error}
         </p>
       ) : helperText ? (
-        <p className="text-xs text-gray-500 mt-0.5">{helperText}</p>
+        <p className="text-xs text-slate-500 mt-0.5">{helperText}</p>
       ) : null}
     </div>
   )
@@ -96,13 +101,14 @@ export const Textarea = React.forwardRef(function Textarea(
   ref
 ) {
   const generatedId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined)
+  const errorId = error && generatedId ? `${generatedId}-error` : undefined
 
   return (
     <div className="w-full flex flex-col gap-1.5">
       {label && (
         <label
           htmlFor={generatedId}
-          className="text-xs font-semibold text-gray-700 tracking-wide select-none"
+          className="text-xs font-semibold text-slate-700 select-none"
         >
           {label}
           {required && <span className="text-danger ml-1">*</span>}
@@ -114,18 +120,22 @@ export const Textarea = React.forwardRef(function Textarea(
         id={generatedId}
         rows={rows}
         disabled={disabled}
-        className={`w-full text-sm bg-white text-navy-900 placeholder:text-gray-400 rounded-xl border transition-all duration-150 py-2.5 px-3.5 focus:outline-none focus:ring-4 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed resize-y ${
+        aria-invalid={Boolean(error)}
+        aria-describedby={errorId}
+        className={`w-full text-sm bg-white text-[#0F172A] placeholder:text-slate-400 rounded-lg border transition-colors duration-150 py-2.5 px-3.5 focus:outline-none focus:ring-2 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed resize-y ${
           error
-            ? 'border-danger focus:border-danger focus:ring-danger/10'
-            : 'border-gray-200/90 hover:border-gray-300 focus:border-navy-500 focus:ring-navy-500/10'
+            ? 'border-danger focus:border-danger focus:ring-danger/15'
+            : 'border-slate-300 hover:border-slate-400 focus:border-[#0369A1] focus:ring-[#0369A1]/15'
         } ${className}`}
         {...props}
       />
 
       {error ? (
-        <p className="text-xs text-danger font-medium mt-0.5">{error}</p>
+        <p id={errorId} className="text-xs text-danger font-medium mt-0.5">
+          {error}
+        </p>
       ) : helperText ? (
-        <p className="text-xs text-gray-500 mt-0.5">{helperText}</p>
+        <p className="text-xs text-slate-500 mt-0.5">{helperText}</p>
       ) : null}
     </div>
   )

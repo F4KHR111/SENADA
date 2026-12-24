@@ -64,20 +64,20 @@ export function PenawaranListPage() {
     <div className="space-y-6 max-w-6xl mx-auto font-sans">
       {/* ── Header ─────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 bg-navy-900 text-white rounded-lg inline-flex">
-              <Send className="w-5 h-5 text-blue-300" />
-            </span>
-            <h1 className="text-xl font-bold text-navy-900 tracking-tight">
+        <div className="flex items-start gap-3">
+          <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+            <Send className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
               {isVendor ? 'Penawaran Saya' : 'Penawaran Harga Penyedia'}
             </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              {isVendor
+                ? 'Daftar seluruh berkas penawaran harga yang telah diajukan perusahaan Anda ke instansi.'
+                : 'Tahap 3: Pemasukan rincian harga penawaran oleh rekanan berdasarkan volume HPS'}
+            </p>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            {isVendor
-              ? 'Daftar seluruh berkas penawaran harga yang telah diajukan perusahaan Anda ke instansi.'
-              : 'Tahap 3: Pemasukan rincian harga penawaran oleh rekanan berdasarkan volume HPS (AGENTS.md §4 Tahap 3)'}
-          </p>
         </div>
 
         {isVendor && hasPermission('penawaran:create') && (
@@ -107,7 +107,7 @@ export function PenawaranListPage() {
                     setSearchParams(e.target.value ? { undangan_id: e.target.value } : {})
                     setPage(1)
                   }}
-                  className="w-full text-xs bg-white text-navy-900 rounded-lg border border-gray-200 py-2.5 px-3 focus:outline-none focus:border-navy-500 font-medium"
+                  className="w-full text-xs bg-white text-[#0F172A] rounded-lg border border-slate-300 py-2.5 px-3 focus:outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/15 font-medium"
                 >
                   <option value="">-- Semua Paket Undangan --</option>
                   {availableUndangan.map((u) => (
@@ -127,7 +127,7 @@ export function PenawaranListPage() {
                   setStatus(e.target.value)
                   setPage(1)
                 }}
-                className="w-full text-xs bg-white text-navy-900 rounded-lg border border-gray-200 py-2.5 px-3 focus:outline-none focus:border-navy-500"
+                className="w-full text-xs bg-white text-[#0F172A] rounded-lg border border-slate-300 py-2.5 px-3 focus:outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/15"
               >
                 <option value="">Semua Status Penawaran</option>
                 <option value="submitted">Diajukan Rekanan</option>

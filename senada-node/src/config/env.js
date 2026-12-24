@@ -27,6 +27,12 @@ const env = {
 
   adminDefaultEmail:    process.env.ADMIN_DEFAULT_EMAIL || 'admin@senada.go.id',
   adminDefaultPassword: process.env.ADMIN_DEFAULT_PASSWORD || 'Admin#SENADA2026',
+
+  microsoft: {
+    clientId:         process.env.AZURE_CLIENT_ID || '',
+    authority:        process.env.AZURE_AUTHORITY || 'https://login.microsoftonline.com/common',
+    strictEmailMatch: process.env.MICROSOFT_STRICT_EMAIL_MATCH !== 'false',
+  },
 }
 
 module.exports = env

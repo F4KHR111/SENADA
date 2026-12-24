@@ -67,6 +67,19 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: true,
     },
+    microsoft_email: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    microsoft_oid: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    mfa_enabled: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
+    },
     status: {
       type: DataTypes.ENUM('active', 'inactive', 'suspended'),
       allowNull: false,

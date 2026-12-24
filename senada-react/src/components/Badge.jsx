@@ -1,9 +1,5 @@
 import React from 'react'
 
-/**
- * Badge — Komponen label status ringkas sesuai AGENTS.md §7
- * Varian: success (disetujui/selesai), warning (pending/menunggu), danger (ditolak/batal), navy/info, gray
- */
 export function Badge({
   children,
   variant = 'gray',
@@ -13,30 +9,30 @@ export function Badge({
   ...props
 }) {
   const baseStyles =
-    'inline-flex items-center font-semibold rounded-full border tracking-wide select-none transition-colors'
+    'inline-flex items-center font-semibold rounded-md border select-none transition-colors whitespace-nowrap'
 
   const variantStyles = {
-    success: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-    warning: 'bg-amber-50 text-amber-700 border-amber-200/80',
-    danger:  'bg-red-50 text-red-700 border-red-200/80',
-    info:    'bg-blue-50 text-navy-700 border-blue-200/80',
-    navy:    'bg-navy-900/5 text-navy-900 border-navy-900/15',
-    gray:    'bg-gray-100 text-gray-700 border-gray-200/80',
+    success: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    warning: 'bg-amber-50 text-amber-800 border-amber-200',
+    danger:  'bg-red-50 text-red-800 border-red-200',
+    info:    'bg-sky-50 text-[#0369A1] border-sky-200',
+    navy:    'bg-slate-100 text-[#0F172A] border-slate-200',
+    gray:    'bg-slate-100 text-slate-700 border-slate-200',
   }
 
   const dotColorStyles = {
-    success: 'bg-emerald-500',
-    warning: 'bg-amber-500',
-    danger:  'bg-red-500',
-    info:    'bg-navy-500',
-    navy:    'bg-navy-900',
-    gray:    'bg-gray-400',
+    success: 'bg-emerald-600',
+    warning: 'bg-amber-600',
+    danger:  'bg-red-600',
+    info:    'bg-[#0369A1]',
+    navy:    'bg-[#0F172A]',
+    gray:    'bg-slate-500',
   }
 
   const sizeStyles = {
-    sm: 'text-[11px] px-2.5 py-0.5 gap-1.5',
-    md: 'text-xs px-3 py-1 gap-1.5',
-    lg: 'text-sm px-3.5 py-1.5 gap-2',
+    sm: 'text-[11px] px-2 py-0.5 gap-1.5',
+    md: 'text-xs px-2.5 py-0.5 gap-1.5',
+    lg: 'text-xs px-3 py-1 gap-2',
   }
 
   return (
@@ -48,6 +44,7 @@ export function Badge({
     >
       {dot && (
         <span
+          aria-hidden="true"
           className={`w-1.5 h-1.5 rounded-full shrink-0 ${
             dotColorStyles[variant] || dotColorStyles.gray
           }`}
@@ -59,4 +56,3 @@ export function Badge({
 }
 
 export default Badge
-

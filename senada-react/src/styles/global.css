@@ -1,43 +1,44 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap');
 @import "tailwindcss";
 @config "../../tailwind.config.js";
 
-/* ============================================================
-   SENADA — Design System Global CSS (AGENTS.md §7)
-   Palet: navy-900 #0B1E3D, navy-700 #1B3A66, navy-500 #2E5090
-   Font : Inter, Plus Jakarta Sans
-   ============================================================ */
-
 @theme {
-  --font-sans: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-heading: 'Lexend', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  --color-navy-900: #0B1E3D;
-  --color-navy-700: #1B3A66;
-  --color-navy-500: #2E5090;
+  --color-navy-50:  #F1F5F9;
+  --color-navy-100: #E2E8F0;
+  --color-navy-200: #CBD5E1;
+  --color-navy-300: #94A3B8;
+  --color-navy-500: #0369A1;
+  --color-navy-700: #1E293B;
+  --color-navy-800: #162032;
+  --color-navy-900: #0F172A;
 
   --color-white:    #FFFFFF;
-  --color-gray-50:  #F7F8FA;
-  --color-gray-100: #F2F4F7;
-  --color-gray-200: #E4E7EC;
-  --color-gray-300: #D0D5DD;
-  --color-gray-400: #98A2B3;
-  --color-gray-500: #667085;
-  --color-gray-600: #475467;
-  --color-gray-700: #344054;
-  --color-gray-800: #1D2939;
-  --color-gray-900: #101828;
+  --color-gray-50:  #F8FAFC;
+  --color-gray-100: #F1F5F9;
+  --color-gray-200: #E2E8F0;
+  --color-gray-300: #CBD5E1;
+  --color-gray-400: #94A3B8;
+  --color-gray-500: #64748B;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1E293B;
+  --color-gray-900: #0F172A;
 
-  --color-success:        #1E7F52;
-  --color-success-light:  #E8F5E9;
-  --color-success-border: #A3D9A5;
+  --color-success:        #047857;
+  --color-success-light:  #ECFDF5;
+  --color-success-border: #A7F3D0;
 
-  --color-danger:        #C1362E;
-  --color-danger-light:  #FDE8E7;
-  --color-danger-border: #F5A3A0;
+  --color-danger:        #DC2626;
+  --color-danger-light:  #FEF2F2;
+  --color-danger-border: #FECACA;
 
-  --color-warning:        #B7791F;
-  --color-warning-light:  #FEF3D6;
-  --color-warning-border: #F5D380;
+  --color-warning:        #B45309;
+  --color-warning-light:  #FFFBEB;
+  --color-warning-border: #FDE68A;
 }
 
 @layer base {
@@ -48,44 +49,56 @@
   html, body {
     margin: 0;
     padding: 0;
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
     font-size: 14px;
-    background-color: var(--color-gray-50, #F7F8FA);
-    color: var(--color-navy-900, #0B1E3D);
+    background-color: #F8FAFC;
+    color: #0F172A;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  h1, h2, h3, h4 {
+    font-family: 'Lexend', 'IBM Plex Sans', system-ui, sans-serif;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-/* ============================================================
-   SENADA — Design System Global CSS (AGENTS.md §7)
-   Palet: navy-900 #0B1E3D, navy-700 #1B3A66, navy-500 #2E5090
-   Font : Inter, Plus Jakarta Sans
-   ============================================================ */
-
-.glass-nav {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(228, 231, 236, 0.8);
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.card-luxury {
-  background: #ffffff;
-  border-radius: 1rem;
-  border: 1px solid rgba(228, 231, 236, 0.85);
-  box-shadow: 0 1px 3px rgba(11, 30, 61, 0.03), 0 6px 16px rgba(11, 30, 61, 0.02);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+.bg-grid-slate {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
-.card-luxury:hover {
-  border-color: rgba(46, 80, 144, 0.25);
-  box-shadow: 0 4px 12px rgba(11, 30, 61, 0.06), 0 12px 28px rgba(11, 30, 61, 0.03);
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* ============================================================
-   Scrollbar minimal
-   ============================================================ */
+.animate-fade-slide-up {
+  animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -94,10 +107,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(46, 80, 144, 0.20);
+  background: rgba(15, 23, 42, 0.18);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(46, 80, 144, 0.45);
+  background: rgba(15, 23, 42, 0.35);
 }
-

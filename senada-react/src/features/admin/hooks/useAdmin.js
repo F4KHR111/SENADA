@@ -10,10 +10,11 @@ export const ADMIN_KEYS = {
 }
 
 // 1. Dashboard Stats
-export function useAdminStats() {
+export function useAdminStats(options = {}) {
   return useQuery({
     queryKey: ADMIN_KEYS.stats,
     queryFn: adminService.getDashboardStats,
+    ...options,
   })
 }
 
@@ -65,6 +66,28 @@ export function useToggleUserStatus() {
   })
 }
 
+export function useToggleUserMfa() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id) => adminService.toggleUserMfa(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
+    },
+  })
+}
+
+export function useResetUserMfa() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id) => adminService.resetUserMfa(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
+    },
+  })
+}
+
 // 3. Vendors
 export function useAdminVendors(params) {
   return useQuery({
@@ -86,9 +109,10 @@ export function useVerifyVendor() {
 }
 
 // 4. Audit Logs
-export function useAdminAuditLogs(params) {
+export function useAdminAuditLogs(params, options = {}) {
   return useQuery({
     queryKey: ADMIN_KEYS.auditLogs(params),
     queryFn: () => adminService.getAuditLogs(params),
+    ...options,
   })
 }

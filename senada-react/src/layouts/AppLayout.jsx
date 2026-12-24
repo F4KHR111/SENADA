@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom'
 import useAuthStore from '../store/authStore'
 import authService from '../services/authService'
-import { Badge } from '../components/Badge'
 import ErrorBoundary from '../components/ErrorBoundary'
 import {
   FileSpreadsheet,
@@ -17,7 +16,6 @@ import {
   User,
   Menu,
   X,
-  ShieldCheck,
   Building2,
   Users,
   CheckCircle2,
@@ -37,14 +35,12 @@ export function AppLayout() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false)
 
-  // Deteksi scroll untuk efek glassmorphism adaptif
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20)
+    const handleScroll = () => setIsScrolled(window.scrollY > 8)
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Tutup dropdown saat klik di luar
   useEffect(() => {
     const handleClickOutside = () => setIsUserDropdownOpen(false)
     if (isUserDropdownOpen) document.addEventListener('click', handleClickOutside)
@@ -131,52 +127,46 @@ export function AppLayout() {
     )
   }
 
-  // Apakah halaman ini adalah dashboard? Jika ya, navbar akan overlay di atas hero
-  const isDashboard = location.pathname === '/dashboard'
-
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-navy-900 font-sans">
-      {/* ── Glassmorphism Navbar (Light Luxury inspired by Spaciaz) ─── */}
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans flex flex-col">
       <header
-        className={`
-          fixed top-0 left-0 right-0 z-50
-          transition-all duration-200 ease-in-out
-          bg-white/90 backdrop-blur-xl border-b border-gray-200/80
-          ${isScrolled ? 'shadow-[0_4px_20px_rgba(11,30,61,0.05)]' : 'shadow-none'}
-        `}
+        className={`fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 transition-shadow duration-150 ${
+          isScrolled ? 'shadow-sm' : ''
+        }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-18">
-
-            {/* Brand Logo */}
-            <Link to="/dashboard" className="flex items-center gap-3 shrink-0 group">
-              <div className="w-9 h-9 rounded-xl bg-navy-900 flex items-center justify-center shadow-xs transition-transform duration-200 group-hover:scale-105">
-                <Building2 className="w-5 h-5 text-blue-300" />
+          <div className="flex items-center justify-between h-16 gap-4">
+            <Link
+              to="/dashboard"
+              className="flex items-center gap-2.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0369A1]/40 rounded-lg"
+            >
+              <div className="w-8 h-8 rounded-lg bg-[#0F172A] flex items-center justify-center">
+                <Building2 className="w-4 h-4 text-sky-300" aria-hidden="true" />
               </div>
               <div className="hidden sm:block">
-                <span className="text-base font-black text-navy-900 tracking-tight leading-none">SENADA</span>
-                <p className="text-[10px] text-gray-500 font-semibold tracking-wide uppercase leading-none mt-1">Pengadaan Barang &amp; Jasa</p>
+                <span className="text-sm font-bold text-[#0F172A] tracking-tight leading-none font-heading block">
+                  SENADA
+                </span>
+                <span className="text-[10px] text-slate-500 font-medium leading-none mt-0.5 block">
+                  Pengadaan Barang &amp; Jasa
+                </span>
               </div>
             </Link>
 
-            {/* Desktop Nav Links — Pill Shape (Spaciaz Style) */}
-            <nav className="hidden lg:flex items-center gap-1.5 p-1 bg-gray-100/70 border border-gray-200/60 rounded-full">
+            <nav aria-label="Navigasi utama" className="hidden lg:flex items-center gap-1.5">
               {visibleNavItems.map((item) => {
                 const active = isActive(item)
                 return (
                   <Link
                     key={item.path}
                     to={item.path}
-                    className={`
-                      flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold
-                      transition-all duration-150 select-none
-                      ${active
-                        ? 'bg-navy-900 text-white shadow-xs'
-                        : 'text-gray-600 hover:text-navy-900 hover:bg-white/80'
-                      }
-                    `}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0369A1]/40 ${
+                      active
+                        ? 'bg-[#0F172A] text-white'
+                        : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-100'
+                    }`}
                   >
-                    <span className={active ? 'text-blue-300' : 'text-gray-400'}>
+                    <span className={active ? 'text-sky-300' : 'text-slate-400'} aria-hidden="true">
                       {item.icon}
                     </span>
                     <span>{item.label}</span>
@@ -185,20 +175,11 @@ export function AppLayout() {
               })}
             </nav>
 
-            {/* Right: Security pill + Role badge + User profile */}
-            <div className="flex items-center gap-2.5">
-              {/* Encrypted indicator */}
-              <div className="hidden xl:flex items-center gap-1.5 text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3 py-1 rounded-full font-semibold">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Terenkripsi</span>
-              </div>
-
-              {/* Role badge */}
-              <span className="hidden md:inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-navy-50 text-navy-800 border border-navy-200/70">
+            <div className="flex items-center gap-2.5 shrink-0">
+              <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
                 {displayRoleLabel}
               </span>
 
-              {/* User Avatar Dropdown */}
               <div className="relative">
                 <button
                   type="button"
@@ -206,37 +187,45 @@ export function AppLayout() {
                     e.stopPropagation()
                     setIsUserDropdownOpen((prev) => !prev)
                   }}
-                  className="flex items-center gap-2 p-1 sm:pr-2.5 rounded-full border border-gray-200 hover:border-navy-300 bg-white hover:bg-gray-50 transition-all duration-150 shadow-2xs group cursor-pointer"
+                  aria-expanded={isUserDropdownOpen}
+                  aria-label="Menu akun pengguna"
+                  className="flex items-center gap-2 p-1 sm:pr-2.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0369A1]/40"
                 >
-                  <div className="w-8 h-8 rounded-full bg-navy-900 text-white flex items-center justify-center text-xs font-bold shadow-xs">
-                    {user?.name ? user.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
+                  <div className="w-7 h-7 rounded-md bg-[#0F172A] text-white flex items-center justify-center text-xs font-semibold">
+                    {user?.name ? user.name.charAt(0).toUpperCase() : <User className="w-3.5 h-3.5" />}
                   </div>
-                  <span className="hidden md:block text-xs font-semibold text-navy-900 max-w-[120px] truncate">
+                  <span className="hidden md:block text-xs font-medium text-[#0F172A] max-w-[130px] truncate">
                     {user?.name || 'Pengguna'}
                   </span>
-                  <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${isUserDropdownOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${
+                      isUserDropdownOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
                 </button>
 
-                {/* Dropdown Card */}
                 {isUserDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-60 bg-white border border-gray-200/90 rounded-2xl shadow-[0_12px_32px_rgba(11,30,61,0.12)] overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150">
-                    <div className="px-4 py-3.5 bg-gray-50/80 border-b border-gray-100">
-                      <p className="text-xs font-bold text-navy-900 truncate">{user?.name || 'Pengguna SENADA'}</p>
-                      <p className="text-[11px] text-gray-500 truncate mt-0.5">{user?.email}</p>
+                  <div className="absolute right-0 top-full mt-2 w-60 bg-white border border-slate-200 rounded-xl shadow-modal overflow-hidden z-50">
+                    <div className="px-4 py-3 bg-slate-50 border-b border-slate-200">
+                      <p className="text-xs font-semibold text-[#0F172A] truncate">
+                        {user?.name || 'Pengguna SENADA'}
+                      </p>
+                      <p className="text-[11px] text-slate-500 truncate mt-0.5">{user?.email}</p>
                       <div className="mt-2">
-                        <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-navy-100 text-navy-800">
-                          Peran: {displayRoleLabel}
+                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-slate-200/80 text-slate-700">
+                          {displayRoleLabel}
                         </span>
                       </div>
                     </div>
-                    <div className="p-2">
+                    <div className="p-1.5">
                       <button
                         type="button"
                         onClick={handleLogout}
                         disabled={isLoggingOut}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                       >
-                        <LogOut className="w-4 h-4 text-red-500" />
+                        <LogOut className="w-4 h-4 text-red-500" aria-hidden="true" />
                         <span>{isLoggingOut ? 'Keluar...' : 'Keluar Aplikasi'}</span>
                       </button>
                     </div>
@@ -244,11 +233,12 @@ export function AppLayout() {
                 )}
               </div>
 
-              {/* Mobile Hamburger */}
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden p-2 text-gray-600 hover:text-navy-900 rounded-xl hover:bg-gray-100 transition-colors"
+                aria-label={isMobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+                aria-expanded={isMobileMenuOpen}
+                className="lg:hidden p-2 text-slate-600 hover:text-[#0F172A] rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -256,9 +246,8 @@ export function AppLayout() {
           </div>
         </div>
 
-        {/* Mobile Menu Drawer */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden bg-white/95 backdrop-blur-xl border-t border-gray-200 px-4 py-3 space-y-1 shadow-lg">
+          <div className="lg:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 shadow-lg">
             {visibleNavItems.map((item) => {
               const active = isActive(item)
               return (
@@ -266,24 +255,26 @@ export function AppLayout() {
                   key={item.path}
                   to={item.path}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
+                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-navy-900 text-white'
-                      : 'text-gray-700 hover:text-navy-900 hover:bg-gray-100'
+                      ? 'bg-[#0F172A] text-white'
+                      : 'text-slate-700 hover:text-[#0F172A] hover:bg-slate-100'
                   }`}
                 >
-                  <span className={active ? 'text-blue-300' : 'text-gray-400'}>{item.icon}</span>
+                  <span className={active ? 'text-sky-300' : 'text-slate-400'} aria-hidden="true">
+                    {item.icon}
+                  </span>
                   <span>{item.label}</span>
                 </Link>
               )
             })}
-            <div className="pt-2 border-t border-gray-100 mt-2">
+            <div className="pt-2 border-t border-slate-100 mt-2">
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl transition-colors"
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-4 h-4" aria-hidden="true" />
                 <span>Keluar Aplikasi</span>
               </button>
             </div>
@@ -291,8 +282,7 @@ export function AppLayout() {
         )}
       </header>
 
-      {/* ── Main Content Container ──────────────────────────────────── */}
-      <main className={`flex-1 ${isDashboard ? 'pt-18' : 'pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto'}`}>
+      <main className="flex-1 pt-24 pb-16 px-4 sm:px-6 lg:px-8 w-full max-w-7xl mx-auto">
         <ErrorBoundary>
           <Outlet />
         </ErrorBoundary>

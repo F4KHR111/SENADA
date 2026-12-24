@@ -53,20 +53,20 @@ export function NegosiasiListPage() {
     <div className="space-y-6 max-w-6xl mx-auto font-sans">
       {/* ── Header ─────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 bg-navy-900 text-white rounded-lg inline-flex">
-              <Scale className="w-5 h-5 text-blue-300" />
-            </span>
-            <h1 className="text-xl font-bold text-navy-900 tracking-tight">
+        <div className="flex items-start gap-3">
+          <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+            <Scale className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
               Negosiasi Harga Pengadaan
             </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              {isVendor
+                ? 'Tinjau usulan harga dari Pejabat Pengadaan (PBJ) dan tentukan persetujuan atau penolakan harga per ronde negosiasi.'
+                : 'Tahap 4: Klarifikasi teknis dan tawar-menawar harga antara PBJ dan Penyedia Rekanan'}
+            </p>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            {isVendor
-              ? 'Tinjau usulan harga dari Pejabat Pengadaan (PBJ) dan tentukan persetujuan atau penolakan harga per ronde negosiasi.'
-              : 'Tahap 4: Klarifikasi teknis dan tawar-menawar harga antara PBJ dan Penyedia Rekanan (AGENTS.md §4 Tahap 4)'}
-          </p>
         </div>
       </div>
 

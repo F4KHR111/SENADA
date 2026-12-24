@@ -17,6 +17,8 @@ router.get('/users', AdminController.getUsers)
 router.post('/users', AdminController.createUser)
 router.put('/users/:id', AdminController.updateUser)
 router.patch('/users/:id/status', AdminController.toggleUserStatus)
+router.patch('/users/:id/mfa-toggle', AdminController.toggleUserMfa)
+router.post('/users/:id/mfa-reset', AdminController.resetUserMfa)
 router.get('/roles', AdminController.getRoles)
 
 // 3. Vendor Verification

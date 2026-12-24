@@ -86,18 +86,18 @@ export function AuditLogPage() {
     <div className="space-y-6 max-w-7xl mx-auto font-sans">
       {/* ── Header ─────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 bg-navy-900 text-white rounded-lg inline-flex">
-              <History className="w-5 h-5 text-blue-300" />
-            </span>
-            <h1 className="text-xl font-bold text-navy-900 tracking-tight">
+        <div className="flex items-start gap-3">
+          <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+            <History className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
               Audit Log Sistem
             </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              Pencatatan jejak audit seluruh tindakan krusial pengguna (siapa, kapan, apa yang diubah, dan IP address).
+            </p>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Pencatatan jejak audit immutable seluruh tindakan krusial pengguna (siapa, kapan, apa yang diubah, IP address) sesuai AGENTS.md §6.6.
-          </p>
         </div>
       </div>
 
@@ -116,7 +116,7 @@ export function AuditLogPage() {
                   setEntityType(e.target.value)
                   setPage(1)
                 }}
-                className="w-full text-xs bg-white text-navy-900 rounded-lg border border-gray-200 py-2 px-3 focus:outline-none focus:border-navy-500"
+                className="w-full text-xs bg-white text-[#0F172A] rounded-lg border border-slate-300 py-2 px-3 focus:outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/15"
               >
                 <option value="">Semua Modul</option>
                 <option value="users">Users & Akun</option>
@@ -143,7 +143,7 @@ export function AuditLogPage() {
                   setAction(e.target.value)
                   setPage(1)
                 }}
-                className="w-full text-xs bg-white text-navy-900 rounded-lg border border-gray-200 py-2 px-3 focus:outline-none focus:border-navy-500"
+                className="w-full text-xs bg-white text-[#0F172A] rounded-lg border border-slate-300 py-2 px-3 focus:outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/15"
               >
                 <option value="">Semua Aksi</option>
                 <option value="create">Create</option>
@@ -168,7 +168,7 @@ export function AuditLogPage() {
                   setStartDate(e.target.value)
                   setPage(1)
                 }}
-                className="w-full text-xs bg-white text-navy-900 rounded-lg border border-gray-200 py-2 px-3 focus:outline-none focus:border-navy-500"
+                className="w-full text-xs bg-white text-[#0F172A] rounded-lg border border-slate-300 py-2 px-3 focus:outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/15"
               />
             </div>
 
@@ -184,7 +184,7 @@ export function AuditLogPage() {
                   setEndDate(e.target.value)
                   setPage(1)
                 }}
-                className="w-full text-xs bg-white text-navy-900 rounded-lg border border-gray-200 py-2 px-3 focus:outline-none focus:border-navy-500"
+                className="w-full text-xs bg-white text-[#0F172A] rounded-lg border border-slate-300 py-2 px-3 focus:outline-none focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/15"
               />
             </div>
           </div>

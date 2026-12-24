@@ -1,10 +1,6 @@
 import React from 'react'
 import { Loader2 } from 'lucide-react'
 
-/**
- * Button — Komponen tombol profesional sesuai AGENTS.md §7
- * Palet: navy-900 (primary), navy-700 (hover), white, gray-200
- */
 export const Button = React.forwardRef(function Button(
   {
     children,
@@ -21,33 +17,30 @@ export const Button = React.forwardRef(function Button(
   },
   ref
 ) {
-  // Base styling: radius, font weight, smooth transition, micro-shadow
   const baseStyles =
-    'inline-flex items-center justify-center font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-navy-500/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none'
+    'inline-flex items-center justify-center font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0369A1]/35 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none'
 
-  const shapeStyles = pill ? 'rounded-full' : 'rounded-xl'
+  const shapeStyles = pill ? 'rounded-full' : 'rounded-lg'
 
-  // Varian tombol sesuai design system §7
   const variantStyles = {
     primary:
-      'bg-navy-900 text-white hover:bg-navy-700 active:bg-navy-900 shadow-sm hover:shadow hover:-translate-y-0.5 active:translate-y-0 border border-transparent',
+      'bg-[#0F172A] text-white hover:bg-[#1E293B] active:bg-[#0F172A] shadow-subtle border border-transparent',
     secondary:
-      'bg-white text-navy-900 hover:bg-gray-50 active:bg-gray-100 border border-gray-200/90 shadow-xs hover:shadow-sm hover:-translate-y-0.5 active:translate-y-0',
+      'bg-white text-[#0F172A] hover:bg-slate-50 active:bg-slate-100 border border-slate-300 shadow-subtle',
     outline:
-      'bg-transparent text-navy-700 hover:bg-navy-50 active:bg-navy-100 border border-navy-300 hover:border-navy-500',
+      'bg-transparent text-[#0F172A] hover:bg-slate-100 active:bg-slate-200 border border-slate-300 hover:border-slate-400',
     ghost:
-      'bg-transparent text-gray-700 hover:text-navy-900 hover:bg-gray-100/80 active:bg-gray-200 border border-transparent',
+      'bg-transparent text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 active:bg-slate-200 border border-transparent',
     danger:
-      'bg-danger text-white hover:bg-danger/90 active:bg-danger shadow-sm hover:shadow hover:-translate-y-0.5 active:translate-y-0 border border-transparent',
+      'bg-danger text-white hover:bg-red-700 active:bg-red-800 shadow-subtle border border-transparent',
     success:
-      'bg-success text-white hover:bg-success/90 active:bg-success shadow-sm hover:shadow hover:-translate-y-0.5 active:translate-y-0 border border-transparent',
+      'bg-success text-white hover:bg-emerald-800 active:bg-emerald-900 shadow-subtle border border-transparent',
   }
 
-  // Ukuran tombol
   const sizeStyles = {
     sm: 'text-xs px-3 py-1.5 gap-1.5',
     md: 'text-sm px-4 py-2 gap-2',
-    lg: 'text-base px-6 py-2.5 gap-2.5',
+    lg: 'text-base px-5 py-2.5 gap-2',
   }
 
   const combinedClasses = `${baseStyles} ${shapeStyles} ${variantStyles[variant] || variantStyles.primary} ${
@@ -63,13 +56,19 @@ export const Button = React.forwardRef(function Button(
       {...props}
     >
       {isLoading ? (
-        <Loader2 className="w-4 h-4 animate-spin text-current" />
+        <Loader2 className="w-4 h-4 animate-spin text-current" aria-hidden="true" />
       ) : (
-        leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>
+        leftIcon && (
+          <span className="inline-flex shrink-0" aria-hidden="true">
+            {leftIcon}
+          </span>
+        )
       )}
       <span>{children}</span>
       {!isLoading && rightIcon && (
-        <span className="inline-flex shrink-0">{rightIcon}</span>
+        <span className="inline-flex shrink-0" aria-hidden="true">
+          {rightIcon}
+        </span>
       )}
     </button>
   )

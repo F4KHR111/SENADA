@@ -264,7 +264,7 @@ export function HpsCreatePage() {
               Paket HPS Bersifat Tetap ({existingHps.status.toUpperCase()})
             </h2>
             <p className="text-xs text-gray-600 leading-relaxed max-w-md mx-auto">
-              Sesuai aturan alur kerja pengadaan (<strong>AGENTS.md §4 Tahap 1</strong>), paket HPS yang telah diverifikasi oleh PBJ bersifat <em>fixed</em> dan tidak dapat diedit kembali. Silakan tinjau rincian dalam mode baca (read-only).
+              Paket HPS yang telah diverifikasi oleh PBJ bersifat tetap (<em>fixed</em>) dan tidak dapat diedit kembali. Silakan tinjau rincian dalam mode baca (read-only).
             </p>
             <div className="pt-2 flex items-center justify-center gap-3">
               <Link to={`/hps/${existingHps.id}`}>
@@ -297,17 +297,17 @@ export function HpsCreatePage() {
         </Link>
       </div>
 
-      <div className="flex items-center gap-3">
-        <span className="p-2 bg-navy-900 text-white rounded-lg inline-flex">
-          <FileSpreadsheet className="w-5 h-5 text-blue-300" />
+      <div className="flex items-start gap-3">
+        <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+          <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
         </span>
         <div>
-          <h1 className="text-xl font-bold text-navy-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
             {isEditMode ? `Edit Draf HPS: ${existingHps?.nomor_hps || ''}` : 'Buat Paket HPS Baru'}
           </h1>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
             {isEditMode
-              ? 'Pembaruan rincian barang, volume, dan estimasi harga selama status masih draft (AGENTS.md §4).'
+              ? 'Pembaruan rincian barang, volume, dan estimasi harga selama status masih draft.'
               : 'Tahap 1: Penyusunan spesifikasi teknis, volume, dan penetapan estimasi harga oleh PPK.'}
           </p>
         </div>

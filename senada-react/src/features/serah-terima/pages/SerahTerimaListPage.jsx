@@ -57,20 +57,20 @@ export function SerahTerimaListPage() {
     <div className="space-y-6 max-w-6xl mx-auto font-sans">
       {/* ── Header ─────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 bg-navy-900 text-white rounded-lg inline-flex">
-              <CheckSquare className="w-5 h-5 text-blue-300" />
-            </span>
-            <h1 className="text-xl font-bold text-navy-900 tracking-tight">
+        <div className="flex items-start gap-3">
+          <span className="w-9 h-9 bg-[#0F172A] text-sky-300 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+            <CheckSquare className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#0F172A] tracking-tight font-heading">
               {isVendor ? 'Pengiriman & Surat Jalan' : 'Serah Terima Pekerjaan & Berita Acara (BAST)'}
             </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              {isVendor
+                ? 'Kelola pengiriman barang/jasa, unggah dokumen surat jalan atau izin mulai kerja, dan pantau penyelesaian Berita Acara Serah Terima (BAST).'
+                : 'Tahap 6: Unggah surat jalan/pengiriman barang, penerbitan BAST oleh PPK, dan penyusunan Resume SPK'}
+            </p>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            {isVendor
-              ? 'Kelola pengiriman barang/jasa, unggah dokumen surat jalan atau izin mulai kerja, dan pantau penyelesaian Berita Acara Serah Terima (BAST).'
-              : 'Tahap 6: Unggah surat jalan/pengiriman barang, penerbitan BAST oleh PPK, dan penyusunan Resume SPK (AGENTS.md §4 Tahap 6)'}
-          </p>
         </div>
       </div>
 
