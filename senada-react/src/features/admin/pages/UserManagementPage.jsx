@@ -58,6 +58,9 @@ export function UserManagementPage() {
     phone: '',
     status: 'active',
     role_ids: [],
+    company_name: '',
+    npwp: '',
+    city: '',
   })
   const [formError, setFormError] = useState('')
 
@@ -98,6 +101,9 @@ export function UserManagementPage() {
       phone: '',
       status: 'active',
       role_ids: [],
+      company_name: '',
+      npwp: '',
+      city: '',
     })
     setFormError('')
     setIsModalOpen(true)
@@ -113,6 +119,9 @@ export function UserManagementPage() {
       phone: user.phone || '',
       status: user.status || 'active',
       role_ids: user.roles ? user.roles.map((r) => r.id) : [],
+      company_name: user.vendorProfile?.company_name || '',
+      npwp: user.vendorProfile?.npwp || '',
+      city: user.vendorProfile?.city || '',
     })
     setFormError('')
     setIsModalOpen(true)
@@ -149,6 +158,10 @@ export function UserManagementPage() {
       return
     }
 
+    const isPenyediaSelected = availableRoles.some(
+      (r) => r.name === 'penyedia' && formData.role_ids.includes(r.id)
+    )
+
     try {
       if (editingUser) {
         const payload = {
@@ -158,6 +171,11 @@ export function UserManagementPage() {
           phone: formData.phone,
           status: formData.status,
           role_ids: formData.role_ids,
+        }
+        if (isPenyediaSelected) {
+          if (formData.company_name.trim()) payload.company_name = formData.company_name.trim()
+          if (formData.npwp.trim()) payload.npwp = formData.npwp.trim()
+          if (formData.city.trim()) payload.city = formData.city.trim()
         }
         if (formData.password.trim()) {
           payload.password = formData.password.trim()
@@ -667,6 +685,57 @@ export function UserManagementPage() {
                   })}
                 </div>
               </div>
+
+              {availableRoles.some((r) => r.name === 'penyedia' && formData.role_ids.includes(r.id)) && (
+                <div className="p-3.5 bg-sky-50/70 border border-sky-200 rounded-xl space-y-3">
+                  <div>
+                    <p className="text-xs font-bold text-navy-900">
+                      Profil Perusahaan Rekanan (Verifikasi Vendor)
+                    </p>
+                    <p className="text-[11px] text-slate-600 mt-0.5">
+                      Otomatis masuk antrean Verifikasi Vendor. Jika NPWP dikosongkan, vendor dapat melengkapinya setelah login.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] font-semibold text-navy-900 mb-1">
+                        Nama Perusahaan (PT / CV)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Default: sama dengan Nama Lengkap"
+                        value={formData.company_name}
+                        onChange={(e) => setFormData({ ...formData, company_name: e.target.value })}
+                        className="w-full bg-white border border-gray-200 rounded-lg py-2 px-3 text-xs focus:outline-none focus:border-navy-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-navy-900 mb-1">
+                        NPWP Perusahaan
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="01.234.567.8-012.000"
+                        value={formData.npwp}
+                        onChange={(e) => setFormData({ ...formData, npwp: e.target.value })}
+                        className="w-full bg-white border border-gray-200 rounded-lg py-2 px-3 text-xs focus:outline-none focus:border-navy-500 font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-navy-900 mb-1">
+                        Kota / Domisili
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Contoh: Yogyakarta"
+                        value={formData.city}
+                        onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                        className="w-full bg-white border border-gray-200 rounded-lg py-2 px-3 text-xs focus:outline-none focus:border-navy-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div className="pt-4 border-t border-gray-200 flex items-center justify-end gap-3">
                 <Button

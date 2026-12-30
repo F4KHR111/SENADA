@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation, Link } from 'react-router-dom'
 import useAuthStore from '../../store/authStore'
 import authService from '../../services/authService'
 import { requestMicrosoftIdToken } from '../../services/msalAuth'
@@ -500,6 +500,16 @@ export function LoginPage() {
                 >
                   Masuk ke Sistem
                 </Button>
+
+                <div className="pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
+                  Belum terdaftar sebagai rekanan?{' '}
+                  <Link
+                    to="/register"
+                    className="font-semibold text-[#0369A1] hover:text-[#0F172A] underline underline-offset-2"
+                  >
+                    Daftar Penyedia Baru
+                  </Link>
+                </div>
               </form>
             )}
           </div>

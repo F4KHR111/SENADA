@@ -503,60 +503,110 @@ class AuthService {
   }
 
   /**
-   * Update Vendor Profile (NPWP, Alamat, Rekening Bank, dll)
+   * Update (atau inisialisasi bila belum ada) Vendor Profile (NPWP, Alamat, Rekening Bank, dll)
    * AGENTS.md §4 Tahap 3 & §10.2: Profil Perusahaan
    */
   static async updateVendorProfile(userId, data, meta = {}) {
     const user = await User.findByPk(userId, {
-      include: [{ model: VendorProfile, as: 'vendorProfile' }],
+      include: [
+        { model: Role, as: 'roles', through: { attributes: [] } },
+        { model: VendorProfile, as: 'vendorProfile' },
+      ],
     })
 
-    if (!user || !user.vendorProfile) {
-      const err = new Error('Profil perusahaan penyedia tidak ditemukan.')
+    if (!user) {
+      const err = new Error('Pengguna tidak ditemukan.')
       err.statusCode = 404
       throw err
     }
 
-    const vp = user.vendorProfile
-    const beforeData = vp.toJSON()
+    const isPenyedia = user.roles?.some((r) => ['penyedia', 'admin'].includes(r.name))
+    if (!user.vendorProfile && !isPenyedia) {
+      const err = new Error('Profil perusahaan hanya tersedia untuk akun penyedia/rekanan.')
+      err.statusCode = 403
+      throw err
+    }
 
-    // Cek keunikan NPWP bila diubah
-    if (data.npwp && data.npwp !== vp.npwp) {
+    const trimmedNpwp = typeof data.npwp === 'string' ? data.npwp.trim() : data.npwp
+    const trimmedCompanyName =
+      typeof data.company_name === 'string' ? data.company_name.trim() : data.company_name
+
+    let vp = user.vendorProfile
+    const isCreating = !vp
+
+    if (isCreating) {
+      if (!trimmedCompanyName || trimmedCompanyName.length < 2) {
+        const err = new Error('Nama perusahaan wajib diisi (minimal 2 karakter).')
+        err.statusCode = 400
+        throw err
+      }
+      if (!trimmedNpwp || trimmedNpwp.length < 15) {
+        const err = new Error('Nomor NPWP perusahaan wajib diisi (minimal 15 karakter).')
+        err.statusCode = 400
+        throw err
+      }
+
+      const dup = await VendorProfile.findOne({ where: { npwp: trimmedNpwp } })
+      if (dup) {
+        const err = new Error(`Nomor NPWP '${trimmedNpwp}' sudah terdaftar pada perusahaan lain.`)
+        err.statusCode = 409
+        throw err
+      }
+    } else if (trimmedNpwp && trimmedNpwp !== vp.npwp) {
       const dup = await VendorProfile.findOne({
         where: {
-          npwp: data.npwp,
+          npwp: trimmedNpwp,
           id: { [Op.ne]: vp.id },
         },
       })
       if (dup) {
-        const err = new Error(`Nomor NPWP '${data.npwp}' sudah terdaftar pada perusahaan lain.`)
+        const err = new Error(`Nomor NPWP '${trimmedNpwp}' sudah terdaftar pada perusahaan lain.`)
         err.statusCode = 409
         throw err
       }
-      vp.npwp = data.npwp
     }
 
-    if (data.company_name) vp.company_name = data.company_name
-    if (data.address !== undefined) vp.address = data.address
-    if (data.city !== undefined) vp.city = data.city
-    if (data.phone !== undefined) vp.phone = data.phone
-    if (data.bank_name !== undefined) vp.bank_name = data.bank_name
-    if (data.bank_account_number !== undefined) vp.bank_account_number = data.bank_account_number
-    if (data.bank_account_holder !== undefined) vp.bank_account_holder = data.bank_account_holder
+    const beforeData = vp ? vp.toJSON() : null
 
     // Jika user juga mengupdate nama PIC atau nomor telepon akun
-    if (data.pic_name) user.name = data.pic_name
-    if (data.phone) user.phone = data.phone
+    if (data.pic_name) user.name = String(data.pic_name).trim()
+    if (data.phone) user.phone = String(data.phone).trim()
 
     await sequelize.transaction(async (t) => {
-      await vp.save({ transaction: t })
+      if (isCreating) {
+        vp = await VendorProfile.create(
+          {
+            user_id:             user.id,
+            company_name:        trimmedCompanyName,
+            npwp:                trimmedNpwp,
+            address:             data.address || null,
+            city:                data.city || null,
+            phone:               data.phone || user.phone || null,
+            bank_name:           data.bank_name || null,
+            bank_account_number: data.bank_account_number || null,
+            bank_account_holder: data.bank_account_holder || null,
+            verification_status: 'pending',
+          },
+          { transaction: t }
+        )
+      } else {
+        if (trimmedNpwp) vp.npwp = trimmedNpwp
+        if (trimmedCompanyName) vp.company_name = trimmedCompanyName
+        if (data.address !== undefined) vp.address = data.address
+        if (data.city !== undefined) vp.city = data.city
+        if (data.phone !== undefined) vp.phone = data.phone
+        if (data.bank_name !== undefined) vp.bank_name = data.bank_name
+        if (data.bank_account_number !== undefined) vp.bank_account_number = data.bank_account_number
+        if (data.bank_account_holder !== undefined) vp.bank_account_holder = data.bank_account_holder
+        await vp.save({ transaction: t })
+      }
       await user.save({ transaction: t })
     })
 
     // Audit Log
     await auditLog({
       userId,
-      action:     'update_vendor_profile',
+      action:     isCreating ? 'create_vendor_profile' : 'update_vendor_profile',
       entityType: 'vendor_profiles',
       entityId:   vp.id,
       before:     beforeData,

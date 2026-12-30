@@ -5,6 +5,7 @@ import AppLayout from '../layouts/AppLayout'
 
 // Pages
 import LoginPage from '../features/auth/LoginPage'
+import RegisterPage from '../features/auth/RegisterPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
 import DesignSystemShowcase from '../components/DesignSystemShowcase'
 import UnauthorizedPage from '../features/common/UnauthorizedPage'
@@ -70,6 +71,14 @@ export function AppRoutes() {
         element={
           <PublicOnlyRoute>
             <LoginPage />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <PublicOnlyRoute>
+            <RegisterPage />
           </PublicOnlyRoute>
         }
       />

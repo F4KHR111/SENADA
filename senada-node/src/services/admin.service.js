@@ -5,6 +5,65 @@ const { Op } = require('sequelize')
 const { User, Role, UserRole, VendorProfile, AuditLog, sequelize } = require('../models')
 const { auditLog } = require('../audit/auditLogger')
 
+/**
+ * Pastikan user ber-role 'penyedia' memiliki record VendorProfile agar muncul di Verifikasi Vendor.
+ */
+async function ensureVendorProfileForUser(user, data = {}, transaction) {
+  const existingProfile = await VendorProfile.findOne({
+    where: { user_id: user.id },
+    transaction,
+  })
+
+  const customNpwp = typeof data.npwp === 'string' ? data.npwp.trim() : ''
+  const customCompany = typeof data.company_name === 'string' ? data.company_name.trim() : ''
+
+  if (existingProfile) {
+    if (customNpwp && customNpwp !== existingProfile.npwp) {
+      const dupNpwp = await VendorProfile.findOne({
+        where: { npwp: customNpwp, id: { [Op.ne]: existingProfile.id } },
+        transaction,
+      })
+      if (dupNpwp) {
+        const err = new Error(`NPWP ${customNpwp} sudah terdaftar pada perusahaan lain.`)
+        err.statusCode = 409
+        throw err
+      }
+      existingProfile.npwp = customNpwp
+    }
+    if (customCompany) existingProfile.company_name = customCompany
+    if (data.city !== undefined) existingProfile.city = data.city || null
+    if (data.address !== undefined) existingProfile.address = data.address || null
+    await existingProfile.save({ transaction })
+    return existingProfile
+  }
+
+  const npwpValue = customNpwp || `PENDING-${user.id.slice(0, 8).toUpperCase()}`
+  if (customNpwp) {
+    const dupNpwp = await VendorProfile.findOne({ where: { npwp: customNpwp }, transaction })
+    if (dupNpwp) {
+      const err = new Error(`NPWP ${customNpwp} sudah terdaftar pada perusahaan lain.`)
+      err.statusCode = 409
+      throw err
+    }
+  }
+
+  return await VendorProfile.create(
+    {
+      user_id: user.id,
+      company_name: customCompany || user.name,
+      npwp: npwpValue,
+      address: data.address?.trim() || null,
+      city: data.city?.trim() || null,
+      phone: data.phone?.trim() || user.phone || null,
+      bank_name: data.bank_name?.trim() || null,
+      bank_account_number: data.bank_account_number?.trim() || null,
+      bank_account_holder: data.bank_account_holder?.trim() || null,
+      verification_status: 'pending',
+    },
+    { transaction }
+  )
+}
+
 class AdminService {
   /**
    * 1. Dashboard Stats
@@ -111,7 +170,7 @@ class AdminService {
         {
           model: VendorProfile,
           as: 'vendorProfile',
-          attributes: ['id', 'company_name', 'npwp', 'verification_status'],
+          attributes: ['id', 'company_name', 'npwp', 'city', 'verification_status'],
         },
       ],
       order: [['created_at', 'DESC']],
@@ -177,6 +236,10 @@ class AdminService {
       if (Array.isArray(role_ids) && role_ids.length > 0) {
         const roleRecords = await Role.findAll({ where: { id: role_ids }, transaction: t })
         await user.setRoles(roleRecords, { transaction: t })
+
+        if (roleRecords.some((r) => r.name === 'penyedia')) {
+          await ensureVendorProfileForUser(user, data, t)
+        }
       }
 
       await t.commit()
@@ -193,7 +256,10 @@ class AdminService {
 
       return await User.findByPk(user.id, {
         attributes: ['id', 'name', 'email', 'employee_id', 'phone', 'status', 'created_at'],
-        include: [{ model: Role, as: 'roles', through: { attributes: [] } }],
+        include: [
+          { model: Role, as: 'roles', through: { attributes: [] } },
+          { model: VendorProfile, as: 'vendorProfile', attributes: ['id', 'company_name', 'npwp', 'verification_status'] },
+        ],
       })
     } catch (err) {
       await t.rollback()
@@ -248,6 +314,10 @@ class AdminService {
       if (Array.isArray(role_ids)) {
         const roleRecords = await Role.findAll({ where: { id: role_ids }, transaction: t })
         await user.setRoles(roleRecords, { transaction: t })
+
+        if (roleRecords.some((r) => r.name === 'penyedia')) {
+          await ensureVendorProfileForUser(user, data, t)
+        }
       }
 
       await t.commit()
@@ -265,7 +335,10 @@ class AdminService {
 
       return await User.findByPk(user.id, {
         attributes: ['id', 'name', 'email', 'employee_id', 'phone', 'status', 'created_at', 'updated_at'],
-        include: [{ model: Role, as: 'roles', through: { attributes: [] } }],
+        include: [
+          { model: Role, as: 'roles', through: { attributes: [] } },
+          { model: VendorProfile, as: 'vendorProfile', attributes: ['id', 'company_name', 'npwp', 'verification_status'] },
+        ],
       })
     } catch (err) {
       await t.rollback()
